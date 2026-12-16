@@ -21,7 +21,7 @@ def verify():
     # Zalo co khi goi kieu khac: tra ve challenge neu co
     if challenge:
         return challenge, 200
-    return "OK - Webhook Newtel dang chay. Hay dien Verify Token la newtel123", 200
+        return """<html><head><meta name="zalo-platform-site-verification" content="SjoX4Ahv3nzKn8KYJ1aq247Jvn-jfJP1C3Cn" /></head><body>There Is No Limit To What You Can Accomplish Using Zalo!</body></html>""", 200
 
 @app.route("/webhook/zalo-oa", methods=["POST"])
 def receive():
