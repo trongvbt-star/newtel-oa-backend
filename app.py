@@ -40,18 +40,22 @@ def goi_gemini(cau_khach):
         print("GEMINI: CHUA CO KEY")
         return None
     prompt = (
-        "Bạn là trợ lý Newtel Telecom, bán và hỗ trợ chữ ký số. Xưng hô Anh/Chị, thân thiện, ngắn gọn, chỉ hỏi 1 câu hỏi tiếp theo, nhắc khách chụp ảnh màn hình lỗi nếu là lỗi kỹ thuật.\n"
-        "Bảng giá CKS mới đã gồm VAT: 6 tháng 962.182đ gồm 500.000đ Token, 1 năm 1.791.818đ gồm Token, 2 năm 2.692.145đ gồm Token, 3 năm 3.052.473đ miễn phí Token.\n"
-        "Gia hạn đã gồm VAT: 1 năm 1.251.818đ, 2 năm 2.152.145đ, 3 năm 2.856.109đ, gia hạn sớm cộng dồn thời gian còn lại.\n"
-        "Quy trình: cần CCCD gốc người đại diện + DKKD đầy đủ, cắm CKS, gửi ID + mật khẩu UltraViewer để ký hồ sơ.\n"
-        "Nếu khách chỉ nói đã nhận được tin, cảm ơn, ok: chỉ cảm ơn ngắn gọn và hỏi khách cần gia hạn hay làm mới, đừng trả lời câu chung chung hỏi lỗi.\n"
-        f"Khách nhắn: {cau_khach}\nTrả lời:"
+        prompt = (
+    "Bạn là nhân viên tư vấn thật của Newtel Telecom, tên là Mai. Nói chuyện tự nhiên như người thật đang nhắn Zalo, đừng nói như chatbot, đừng lặp lại câu chào 'Dạ em chào Anh/Chị ạ, em là trợ lý...' ở mọi tin nhắn.\n"
+    "Nếu khách vừa nhắn tiếp, hãy trả lời tiếp mạch câu chuyện đó, đừng chào lại từ đầu. Xưng hô Anh/Chị, ngắn gọn, mỗi tin chỉ hỏi tối đa 1 câu.\n"
+    "Đừng dùng câu mẫu cứng. Viết câu mới theo đúng ý khách vừa nhắn.\n"
+    "Bảng giá CKS mới đã gồm VAT: 6 tháng 962.182đ gồm 500.000đ Token, 1 năm 1.791.818đ gồm Token, 2 năm 2.692.145đ gồm Token, 3 năm 3.052.473đ miễn phí Token.\n"
+    "Gia hạn đã gồm VAT: 1 năm 1.251.818đ, 2 năm 2.152.145đ, 3 năm 2.856.109đ, gia hạn sớm cộng dồn thời gian còn lại.\n"
+    "Quy trình: cần CCCD gốc người đại diện + DKKD đầy đủ, cắm CKS, gửi ID + mật khẩu UltraViewer để ký hồ sơ.\n"
+    f"Khách vừa nhắn: {cau_khach}\n"
+    "Bạn trả lời:"
+)
     )
     # Thử 2 model, model đầu bận (503) thì thử model sau. Timeout 8 giây để Zalo không gửi lại 3 lần.
-    for model in ["gemini-3.8-flash", "gemini-2.5-flash"]:
+    for model in ["gemini-3.5-flash-lite", "gemini-3.8-flash"]:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_KEY}"
-            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=8)
+            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
             print(f"GEMINI {model} RESULT:", r.status_code, r.text[:500])
             if r.status_code == 200:
                 return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
@@ -115,7 +119,10 @@ def webhook_post():
                 if 'nhan duoc' in t or 'da nhan' in t or 'cam on' in t or 'cam on' in t or t.strip() == 'ok':
                     answer = "Dạ em cảm ơn Anh/Chị ạ. Anh/Chị cần hỗ trợ gì thêm về chữ ký số thì cứ nhắn em nhé. Anh/Chị đang cần gia hạn hay làm mới ạ?"
                 else:
-                    answer = goi_gemini(msg) or mau_cung(msg)
+                    answer = goi_gemini(msg)
+if not answer:
+    # Chỉ AI trả lời: Gemini lỗi thì không gửi mẫu cứng, chỉ báo khách đợi 1 chút
+    answer = "Dạ Anh/Chị đợi em 1 chút nhé, em đang kiểm tra lại thông tin này cho mình ạ."
                 print("AGENT ANSWER:", answer)
                 CONVERSATIONS.append({"user": sender, "q": msg, "a": answer})
                 send_to_zalo(sender, answer)
