@@ -29,9 +29,8 @@ def receive():
     print("Nhan tin tu Zalo:", data)
     # O day sau nay se goi Gemini de tra loi, tam thoi chi nhan va tra OK
     return jsonify({"status": "ok"}), 200
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
 @app.route('/zalo_verifierSjoX4Ahv3nzKn8KYJ1aq247Jvn-jfJP1C3Cn.html')
 def zalo_verify():
     return "There Is No Limit To What You Can Accomplish Using Zalo!"
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
