@@ -1,1 +1,0 @@
-Flask==3.0.3\nrequests==2.32.3\ngunicorn==22.0.0\n
