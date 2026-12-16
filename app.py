@@ -7,7 +7,7 @@ app = Flask(__name__)
 OA_ID = "2161422880852293776"
 VERIFY_TOKEN = "newtel123"
 
-# --- TRANG CHỦ - TEST BACKEND CÓ CHẠY KHÔNG ---
+# --- TRANG CHỦ ---
 @app.route("/")
 def home():
     return "Newtel OA Backend dang chay - OK"
@@ -17,23 +17,18 @@ def home():
 def test123():
     return "TEST OK - Render da nhan code moi"
 
-# --- CHỖ 1: THAY Ở ĐÂY - XÁC THỰC DOMAIN GỐC ---
-# Cũ là: return "There Is No Limit..."
-# Mới là: return cả trang HTML có thẻ meta
+# --- FILE XÁC THỰC DOMAIN GỐC - CHỈ TRẢ ĐÚNG 1 CÂU, KHÔNG CÓ THẺ HTML ---
 @app.route('/zalo_verifier<name>.html')
 def zalo_verify_any(name):
-    return """<html><head><meta name="zalo-platform-site-verification" content="SjoX4Ahv3nzKn8KYJ1aq247Jvn-jfJP1C3Cn" /></head><body>There Is No Limit To What You Can Accomplish Using Zalo!</body></html>"""
+    return "There Is No Limit To What You Can Accomplish Using Zalo!"
 
-# --- CHỖ 2: THAY Ở ĐÂY - XÁC THỰC ĐƯỜNG DẪN WEBHOOK ---
-# Cũ là: return "There Is No Limit..."
-# Mới là: return cả trang HTML có thẻ meta
+# --- FILE XÁC THỰC ĐƯỜNG DẪN WEBHOOK - CHỈ TRẢ ĐÚNG 1 CÂU, KHÔNG CÓ THẺ HTML ---
 @app.route('/webhook/zalo-oa/zalo_verifier<name>.html')
 def zalo_verify_webhook(name):
-    return """<html><head><meta name="zalo-platform-site-verification" content="SjoX4Ahv3nzKn8KYJ1aq247Jvn-jfJP1C3Cn" /></head><body>There Is No Limit To What You Can Accomplish Using Zalo!</body></html>"""
+    return "There Is No Limit To What You Can Accomplish Using Zalo!"
 
-# --- CHỖ 3: THAY Ở ĐÂY - TRANG WEBHOOK GỐC, ĐỂ ZALO ĐỌC THẺ META ---
-# Cũ là: return "OK - Webhook Newtel dang chay..."
-# Mới là: return cả trang HTML có thẻ meta
+# --- TRANG WEBHOOK GỐC - PHẢI CÓ THẺ META ĐỂ ZALO ĐỌC ---
+# Có cả 2 dòng: không có dấu / cuối và có dấu / cuối
 @app.route("/webhook/zalo-oa", methods=["GET"])
 @app.route("/webhook/zalo-oa/", methods=["GET"])
 def verify_webhook():
@@ -46,6 +41,7 @@ def verify_webhook():
     # Nếu Zalo vào để đọc thẻ meta xác thực domain thì trả trang có thẻ meta
     return """<html><head><meta name="zalo-platform-site-verification" content="SjoX4Ahv3nzKn8KYJ1aq247Jvn-jfJP1C3Cn" /></head><body>There Is No Limit To What You Can Accomplish Using Zalo!</body></html>""", 200
 
+# --- NHẬN TIN NHẮN TỪ ZALO ---
 @app.route("/webhook/zalo-oa", methods=["POST"])
 @app.route("/webhook/zalo-oa/", methods=["POST"])
 def webhook_post():
