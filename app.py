@@ -36,7 +36,8 @@ def zalo_verify_any(name):
 @app.route('/test123')
 def test123():
     return "TEST OK - Render da nhan code moi"
-    @app.route('/webhook/zalo-oa/zalo_verifier<name>.html')
+
+@app.route('/webhook/zalo-oa/zalo_verifier<name>.html')
 def zalo_verify_webhook(name):
     return "There Is No Limit To What You Can Accomplish Using Zalo!"
 if __name__ == "__main__":
