@@ -30,23 +30,23 @@ def goi_gemini(cau_khach):
     if not GEMINI_KEY:
         print("GEMINI: CHUA CO KEY")
         return None
-    try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={GEMINI_KEY}"
-        prompt = (
-            "Bạn là trợ lý Newtel Telecom, bán và hỗ trợ chữ ký số. Xưng hô Anh/Chị, thân thiện, ngắn gọn, chỉ hỏi 1 câu hỏi tiếp theo, nhắc khách chụp ảnh màn hình lỗi nếu là lỗi kỹ thuật.\n"
-            "Bảng giá CKS mới đã gồm VAT: 6 tháng 962.182đ gồm 500.000đ Token, 1 năm 1.791.818đ gồm Token, 2 năm 2.692.145đ gồm Token, 3 năm 3.052.473đ miễn phí Token.\n"
-            "Gia hạn đã gồm VAT: 1 năm 1.251.818đ, 2 năm 2.152.145đ, 3 năm 2.856.109đ, gia hạn sớm cộng dồn thời gian còn lại.\n"
-            "Quy trình: cần CCCD gốc người đại diện + DKKD đầy đủ, cắm CKS, gửi ID + mật khẩu UltraViewer để ký hồ sơ.\n"
-            f"Khách nhắn: {cau_khach}\nTrả lời:"
-        )
-        r = requests.post(url, json={"contents":[{"parts":[{"text": prompt}]}]}, timeout=20)
-        print("GEMINI RESULT:", r.status_code, r.text[:800])
-        if r.status_code != 200:
-            return None
-        return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-    except Exception as e:
-        print("GEMINI ERROR:", e)
-        return None
+    prompt = (
+        "Bạn là trợ lý Newtel Telecom, bán và hỗ trợ chữ ký số. Xưng hô Anh/Chị, thân thiện, ngắn gọn, chỉ hỏi 1 câu hỏi tiếp theo, nhắc khách chụp ảnh màn hình lỗi nếu là lỗi kỹ thuật.\n"
+        "Bảng giá CKS mới đã gồm VAT: 6 tháng 962.182đ gồm 500.000đ Token, 1 năm 1.791.818đ gồm Token, 2 năm 2.692.145đ gồm Token, 3 năm 3.052.473đ miễn phí Token.\n"
+        "Gia hạn đã gồm VAT: 1 năm 1.251.818đ, 2 năm 2.152.145đ, 3 năm 2.856.109đ, gia hạn sớm cộng dồn thời gian còn lại.\n"
+        "Quy trình: cần CCCD gốc người đại diện + DKKD đầy đủ, cắm CKS, gửi ID + mật khẩu UltraViewer để ký hồ sơ.\n"
+        f"Khách nhắn: {cau_khach}\nTrả lời:"
+    )
+    for model in ["gemini-3.8-flash", "gemini-2.5-flash"]:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_KEY}"
+            r = requests.post(url, json={"contents":[{"parts":[{"text": prompt}]}]}, timeout=20)
+            print(f"GEMINI {model} RESULT:", r.status_code, r.text[:500])
+            if r.status_code == 200:
+                return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        except Exception as e:
+            print(f"GEMINI {model} ERROR:", e)
+    return None
 
 def send_to_zalo(user_id, text):
     if not OA_ACCESS_TOKEN:
