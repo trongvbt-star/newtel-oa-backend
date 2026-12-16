@@ -9,58 +9,35 @@ VERIFY_TOKEN = "newtel123"
 OA_ACCESS_TOKEN = os.environ.get("ZALO_OA_ACCESS_TOKEN", "")
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
 
-# Lưu hội thoại trong RAM để web admin lấy về hiển thị Tổng quan + Hội thoại
 CONVERSATIONS = []
-# Nhớ msg_id đã xử lý để chống Zalo gửi trùng 3 lần
 DA_XU_LY = set()
 
 def bo_dau(s):
     return ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn').replace('đ','d')
-
-def mau_cung(text):
-    t = bo_dau(text)
-    if 'gia han' in t:
-        return "Dạ em gửi Anh/Chị bảng giá gia hạn đã gồm VAT, không tính phí Token: 1 năm 1.251.818đ, 2 năm 2.152.145đ, 3 năm 2.856.109đ. Gia hạn sớm được cộng dồn thời gian còn lại ạ. Anh/Chị muốn gia hạn gói mấy năm để em làm thủ tục cho mình ạ?"
-    if 'cks moi' in t or 'lam moi' in t or 'chu ky so moi' in t:
-        return "Dạ em gửi Anh/Chị bảng giá CKS mới đã gồm VAT: 6 tháng 962.182đ gồm 500.000đ Token, 1 năm 1.791.818đ gồm Token, 2 năm 2.692.145đ gồm Token, 3 năm 3.052.473đ miễn phí Token. Anh/Chị làm cho công ty mới hay công ty đã hoạt động rồi ạ?"
-    if 'hoa don' in t:
-        return "Dạ em chào Anh/Chị ạ. Anh/Chị chụp giúp em ảnh chụp màn hình lỗi khi ký hoá đơn để em kiểm tra giúp mình nhé. Anh/Chị đang ký trên phần mềm hoá đơn nào ạ?"
-    if 'thue' in t or 'bhxh' in t:
-        return "Dạ em chào Anh/Chị ạ. Anh/Chị chụp giúp em ảnh lỗi khi nộp thuế/BHXH nhé. Anh/Chị cho em hỏi chứng thư của mình còn hạn không ạ?"
-    if 'quen' in t and 'mat khau' in t:
-        return "Dạ mật khẩu CKS do Anh/Chị đặt, bên em không reset từ xa được để đảm bảo an toàn ạ. Anh/Chị thử lại mật khẩu cũ giúp em nhé. Anh/Chị còn nhớ mật khẩu mình đã đặt không ạ?"
-    if 'xoa' in t:
-        return "Dạ em hướng dẫn Anh/Chị xóa chứng thư hết hạn trên USB nhé. Anh/Chị cho em hỏi mình dùng Token của Newtel-CA đúng không ạ?"
-    if 'cccd' in t or 'dkkd' in t or 'giay to' in t:
-        return "Dạ để làm/gia hạn, Anh/Chị gửi giúp em CCCD gốc của người đại diện pháp luật + DKKD đầy đủ ạ. Sau đó Anh/Chị cắm CKS và gửi giúp em ID + mật khẩu UltraViewer để nhân viên ký hồ sơ điện tử cho mình nhé. Anh/Chị tiện gửi giấy tờ lúc nào ạ?"
-    return "Dạ em chào Anh/Chị ạ, em là trợ lý Newtel Telecom. Anh/Chị mô tả giúp em lỗi đang gặp + chụp ảnh màn hình lỗi để em kiểm tra nhanh nhé. Anh/Chị đang cần ký gấp hồ sơ nào ạ?"
 
 def goi_gemini(cau_khach):
     if not GEMINI_KEY:
         print("GEMINI: CHUA CO KEY")
         return None
     prompt = (
-        prompt = (
-    "Bạn là nhân viên tư vấn thật của Newtel Telecom, tên là Mai. Nói chuyện tự nhiên như người thật đang nhắn Zalo, đừng nói như chatbot, đừng lặp lại câu chào 'Dạ em chào Anh/Chị ạ, em là trợ lý...' ở mọi tin nhắn.\n"
-    "Nếu khách vừa nhắn tiếp, hãy trả lời tiếp mạch câu chuyện đó, đừng chào lại từ đầu. Xưng hô Anh/Chị, ngắn gọn, mỗi tin chỉ hỏi tối đa 1 câu.\n"
-    "Đừng dùng câu mẫu cứng. Viết câu mới theo đúng ý khách vừa nhắn.\n"
-    "Bảng giá CKS mới đã gồm VAT: 6 tháng 962.182đ gồm 500.000đ Token, 1 năm 1.791.818đ gồm Token, 2 năm 2.692.145đ gồm Token, 3 năm 3.052.473đ miễn phí Token.\n"
-    "Gia hạn đã gồm VAT: 1 năm 1.251.818đ, 2 năm 2.152.145đ, 3 năm 2.856.109đ, gia hạn sớm cộng dồn thời gian còn lại.\n"
-    "Quy trình: cần CCCD gốc người đại diện + DKKD đầy đủ, cắm CKS, gửi ID + mật khẩu UltraViewer để ký hồ sơ.\n"
-    f"Khách vừa nhắn: {cau_khach}\n"
-    "Bạn trả lời:"
-)
+        "Ban la nhan vien tu van that cua Newtel Telecom, ten la Mai. Noi chuyen tu nhien nhu nguoi that dang nhan Zalo, dung noi nhu chatbot, dung lap lai cau chao 'Da em chao Anh/Chi a, em la tro ly...' o moi tin nhan.\n"
+        "Neu khach vua nhan tiep, hay tra loi tiep mach cau chuyen do, dung chao lai tu dau. Xung ho Anh/Chi, ngan gon, moi tin chi hoi toi da 1 cau.\n"
+        "Dung dung cau mau cung. Viet cau moi theo dung y khach vua nhan.\n"
+        "Bang gia CKS moi da gom VAT: 6 thang 962.182d gom 500.000d Token, 1 nam 1.791.818d gom Token, 2 nam 2.692.145d gom Token, 3 nam 3.052.473d mien phi Token.\n"
+        "Gia han da gom VAT: 1 nam 1.251.818d, 2 nam 2.152.145d, 3 nam 2.856.109d, gia han som cong don thoi gian con lai.\n"
+        "Quy trinh: can CCCD goc nguoi dai dien + DKKD day du, cam CKS, gui ID + mat khau UltraViewer de ky ho so.\n"
+        "Khach vua nhan: " + cau_khach + "\n"
+        "Ban tra loi:"
     )
-    # Thử 2 model, model đầu bận (503) thì thử model sau. Timeout 8 giây để Zalo không gửi lại 3 lần.
     for model in ["gemini-3.5-flash-lite", "gemini-3.8-flash"]:
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_KEY}"
+            url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + GEMINI_KEY
             r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
-            print(f"GEMINI {model} RESULT:", r.status_code, r.text[:500])
+            print("GEMINI " + model + " RESULT:", r.status_code, r.text[:500])
             if r.status_code == 200:
                 return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
         except Exception as e:
-            print(f"GEMINI {model} ERROR:", e)
+            print("GEMINI " + model + " ERROR:", e)
     return None
 
 def send_to_zalo(user_id, text):
@@ -109,20 +86,14 @@ def webhook_post():
             sender = data.get("sender", {}).get("id", "")
             msg = data.get("message", {}).get("text", "")
             msg_id = data.get("message", {}).get("msg_id", "") or (sender + "|" + msg)
-            # Chống Zalo gửi trùng 3 lần
             if msg_id in DA_XU_LY:
                 print("BO QUA TIN TRUNG:", msg_id)
                 return jsonify({"status": "ok"}), 200
             DA_XU_LY.add(msg_id)
             if sender and msg:
-                t = bo_dau(msg)
-                if 'nhan duoc' in t or 'da nhan' in t or 'cam on' in t or 'cam on' in t or t.strip() == 'ok':
-                    answer = "Dạ em cảm ơn Anh/Chị ạ. Anh/Chị cần hỗ trợ gì thêm về chữ ký số thì cứ nhắn em nhé. Anh/Chị đang cần gia hạn hay làm mới ạ?"
-                else:
-                    answer = goi_gemini(msg)
-if not answer:
-    # Chỉ AI trả lời: Gemini lỗi thì không gửi mẫu cứng, chỉ báo khách đợi 1 chút
-    answer = "Dạ Anh/Chị đợi em 1 chút nhé, em đang kiểm tra lại thông tin này cho mình ạ."
+                answer = goi_gemini(msg)
+                if not answer:
+                    answer = "Da Anh/Chi doi em 1 chut nhe, em dang kiem tra lai thong tin nay cho minh a."
                 print("AGENT ANSWER:", answer)
                 CONVERSATIONS.append({"user": sender, "q": msg, "a": answer})
                 send_to_zalo(sender, answer)
