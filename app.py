@@ -32,3 +32,6 @@ def receive():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
+@app.route('/zalo_verifierSjoX4Ahv3nzKn8KYJ1aq247Jvn-jfJP1C3Cn.html')
+def zalo_verify():
+    return "There Is No Limit To What You Can Accomplish Using Zalo!"
