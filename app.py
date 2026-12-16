@@ -31,7 +31,7 @@ def goi_gemini(cau_khach):
         print("GEMINI: CHUA CO KEY")
         return None
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_KEY}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={GEMINI_KEY}"
         prompt = (
             "Bạn là trợ lý Newtel Telecom, bán và hỗ trợ chữ ký số. Xưng hô Anh/Chị, thân thiện, ngắn gọn, chỉ hỏi 1 câu hỏi tiếp theo, nhắc khách chụp ảnh màn hình lỗi nếu là lỗi kỹ thuật.\n"
             "Bảng giá CKS mới đã gồm VAT: 6 tháng 962.182đ gồm 500.000đ Token, 1 năm 1.791.818đ gồm Token, 2 năm 2.692.145đ gồm Token, 3 năm 3.052.473đ miễn phí Token.\n"
