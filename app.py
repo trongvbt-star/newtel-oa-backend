@@ -35,6 +35,7 @@ def zalo_verify_webhook(name):
 # Cũ là: return "OK - Webhook Newtel dang chay..."
 # Mới là: return cả trang HTML có thẻ meta
 @app.route("/webhook/zalo-oa", methods=["GET"])
+@app.route("/webhook/zalo-oa/", methods=["GET"])
 def verify_webhook():
     mode = request.args.get("hub.mode")
     token = request.args.get("hub.verify_token")
@@ -46,6 +47,7 @@ def verify_webhook():
     return """<html><head><meta name="zalo-platform-site-verification" content="SjoX4Ahv3nzKn8KYJ1aq247Jvn-jfJP1C3Cn" /></head><body>There Is No Limit To What You Can Accomplish Using Zalo!</body></html>""", 200
 
 @app.route("/webhook/zalo-oa", methods=["POST"])
+@app.route("/webhook/zalo-oa/", methods=["POST"])
 def webhook_post():
     data = request.get_json(silent=True) or {}
     print("ZALO WEBHOOK:", data)
