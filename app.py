@@ -302,20 +302,21 @@ def webhook_post():
                 answer = goi_gemini(msg, tt, tt.get("loai") or loai) or mau_cung(msg, tt.get("loai") or loai)
 
             # Xin du Ho ten + SDT + MST khi tra loi ngoai gio
-            if not tt["da_day_cskh"]:
+            # Gemini da tu hoi roi thi khong cong them cau hoi trung lap nua
+            if not tt["da_day_cskh"] and AGENT_MODE == "mau":
                 thieu = []
-                if not tt["ten"]: thieu.append("ho ten")
-                if not tt["sdt"]: thieu.append("so dien thoai")
-                if not tt["mst"]: thieu.append("ma so thue cong ty")
+                if not tt["ten"]: thieu.append("họ tên")
+                if not tt["sdt"]: thieu.append("số điện thoại")
+                if not tt["mst"]: thieu.append("mã số thuế công ty")
                 if thieu:
-                    answer = answer + "\nHien tai ngoai gio hanh chinh a. Anh/Chi cho em xin " + ", ".join(thieu) + " de trong gio hanh chinh ben em lien he lai ho tro minh nhe?"
+                    answer = answer + "\nHiện tại ngoài giờ hành chính ạ. Anh/Chị cho em xin " + ", ".join(thieu) + " để trong giờ hành chính bên em liên hệ lại hỗ trợ mình nhé?"
                 elif not tt["noi_dung"]:
-                    answer = answer + "\nAnh/Chi can ho tro noi dung gi a? Ky thuat, mua/gia han hay ho so a?"
+                    answer = answer + "\nAnh/Chị cần hỗ trợ nội dung gì ạ? Kỹ thuật, mua/gia hạn hay hồ sơ ạ?"
 
             if tt["ten"] and tt["sdt"] and tt["mst"] and tt["noi_dung"] and not tt["da_day_cskh"]:
                 day_len_nhom(sender, tt)
-                answer = ("Da em cam on " + tt["ten"] + " a. Em da ghi nhan thong tin cua minh roi. "
-                          "Trong gio hanh chinh ben em se lien he lai so " + tt["sdt"] + " de ho tro minh nhe.")
+                answer = ("Dạ em cảm ơn " + tt["ten"] + " ạ. Em đã ghi nhận thông tin của mình rồi. "
+                          "Trong giờ hành chính bên em sẽ liên hệ lại số " + tt["sdt"] + " để hỗ trợ mình nhé.")
 
             print("AGENT ANSWER:", answer)
             CONVERSATIONS.append({"user":sender,"q":msg,"a":answer,"loai":tt.get("loai","")})
